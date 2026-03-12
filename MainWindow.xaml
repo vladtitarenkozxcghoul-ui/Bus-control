@@ -1,0 +1,857 @@
+<Window x:Class="Avtobusy.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Avtobusy"
+        xmlns:services="clr-namespace:Avtobusy.Services"
+        xmlns:converters="clr-namespace:Avtobusy.Converters"
+        mc:Ignorable="d"
+        Title="Автобусный парк - Управление транспортом" 
+        Height="1048" Width="1400"
+        WindowStartupLocation="CenterScreen"
+        MinHeight="600" MinWidth="1000"
+        Loaded="MainWindow_Loaded">
+
+    <Window.Resources>
+        <!-- Современные стили -->
+        <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+
+        <Style x:Key="ModernButton" TargetType="Button">
+            <Setter Property="Background" Value="#2A579A"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="15,10"/>
+            <Setter Property="Margin" Value="5,2"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" 
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                              VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#3A67AA"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#1A478A"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ModuleButton" TargetType="Button">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#333333"/>
+            <Setter Property="BorderBrush" Value="#E0E0E0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="20,15"/>
+            <Setter Property="Margin" Value="8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" 
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="10"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="2">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" 
+                                        Width="40" 
+                                        Height="40" 
+                                        Background="{TemplateBinding Tag}" 
+                                        CornerRadius="8"
+                                        Margin="0,0,15,0">
+                                    <TextBlock Text="{TemplateBinding Content}"
+                                               Foreground="White"
+                                               FontSize="16"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{TemplateBinding Content}"
+                                               FontWeight="SemiBold"
+                                               Foreground="{TemplateBinding Foreground}"/>
+                                    <TextBlock x:Name="description" 
+                                               FontSize="11"
+                                               Foreground="#666666"
+                                               TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#F8F9FA"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#2A579A"/>
+                                <Setter Property="Foreground" Value="#2A579A"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#2A579A"/>
+            <Setter Property="Margin" Value="0,0,0,15"/>
+        </Style>
+
+        <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#666666"/>
+            <Setter Property="Margin" Value="0,20,0,10"/>
+        </Style>
+
+        <!-- Цвета для иконок модулей -->
+        <SolidColorBrush x:Key="BusColor">#4CAF50</SolidColorBrush>
+        <SolidColorBrush x:Key="DriverColor">#2196F3</SolidColorBrush>
+        <SolidColorBrush x:Key="RouteColor">#FF9800</SolidColorBrush>
+        <SolidColorBrush x:Key="RequestColor">#9C27B0</SolidColorBrush>
+        <SolidColorBrush x:Key="MaintenanceColor">#F44336</SolidColorBrush>
+        <SolidColorBrush x:Key="FuelColor">#00BCD4</SolidColorBrush>
+        <SolidColorBrush x:Key="WaybillColor">#795548</SolidColorBrush>
+        <SolidColorBrush x:Key="ReportColor">#607D8B</SolidColorBrush>
+        <SolidColorBrush x:Key="UserColor">#795548</SolidColorBrush>
+    </Window.Resources>
+
+    <Grid>
+        <!-- Основной макет -->
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="300"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Боковая панель навигации -->
+        <Border Grid.Column="0" Background="#2A579A">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Заголовок и логотип -->
+                <StackPanel Grid.Row="0" Margin="20,30,20,30">
+                    <TextBlock Text="🚌" 
+                               FontSize="32" 
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,10"/>
+                    <TextBlock Text="Автобусный парк"
+                               Foreground="White"
+                               FontSize="20"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="Управление транспортом"
+                               Foreground="#BBDEFB"
+                               FontSize="12"
+                               HorizontalAlignment="Center"
+                               Margin="0,5,0,0"/>
+                </StackPanel>
+
+                <!-- Навигация -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="15">
+                        <TextBlock Text="ОСНОВНЫЕ МОДУЛИ" 
+                                   Style="{StaticResource SectionTitleStyle}"
+                                   Foreground="#BBDEFB"/>
+
+                        <Button x:Name="BusButton" 
+                                Content="Автобусы" 
+                                Style="{StaticResource ModuleButton}"
+                                Click="OpenBuses"
+                                Tag="{StaticResource BusColor}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="border" 
+                                            Background="{TemplateBinding Background}"
+                                            CornerRadius="10"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            Padding="2">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Grid.Column="0" 
+                                                    Width="40" 
+                                                    Height="40" 
+                                                    Background="{TemplateBinding Tag}" 
+                                                    CornerRadius="8"
+                                                    Margin="0,0,15,0">
+                                                <TextBlock Text="🚌"
+                                                           Foreground="White"
+                                                           FontSize="16"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"/>
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{TemplateBinding Content}"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="DarkGray"/>
+                                                <TextBlock Text="Управление автопарком"
+                                                           FontSize="11"
+                                                           Foreground="#BBDEFB"
+                                                           TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="border" Property="Background" Value="#3A67AA"/>
+                                            <Setter TargetName="border" Property="BorderBrush" Value="#4CAF50"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <Button x:Name="DriversButton"
+                                Content="Водители" 
+                                Style="{StaticResource ModuleButton}"
+                                Click="OpenDrivers"
+                                Tag="{StaticResource DriverColor}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="border" 
+                                            Background="{TemplateBinding Background}"
+                                            CornerRadius="10"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            Padding="2">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Grid.Column="0" 
+                                                    Width="40" 
+                                                    Height="40" 
+                                                    Background="{TemplateBinding Tag}" 
+                                                    CornerRadius="8"
+                                                    Margin="0,0,15,0">
+                                                <TextBlock Text="👨‍✈️"
+                                                           Foreground="White"
+                                                           FontSize="16"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"/>
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{TemplateBinding Content}"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="DarkGray"/>
+                                                <TextBlock Text="Персонал и графики"
+                                                           FontSize="11"
+                                                           Foreground="#BBDEFB"
+                                                           TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="border" Property="Background" Value="#3A67AA"/>
+                                            <Setter TargetName="border" Property="BorderBrush" Value="#2196F3"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <Button x:Name="RoutesButton"
+                                Content="Маршруты" 
+                                Style="{StaticResource ModuleButton}"
+                                Click="OpenRoutes"
+                                Tag="{StaticResource RouteColor}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="border" 
+                                            Background="{TemplateBinding Background}"
+                                            CornerRadius="10"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            Padding="2">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Grid.Column="0" 
+                                                    Width="40" 
+                                                    Height="40" 
+                                                    Background="{TemplateBinding Tag}" 
+                                                    CornerRadius="8"
+                                                    Margin="0,0,15,0">
+                                                <TextBlock Text="🗺️"
+                                                           Foreground="White"
+                                                           FontSize="16"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"/>
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{TemplateBinding Content}"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="DarkGray"/>
+                                                <TextBlock Text="Создание и управление"
+                                                           FontSize="11"
+                                                           Foreground="#BBDEFB"
+                                                           TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="border" Property="Background" Value="#3A67AA"/>
+                                            <Setter TargetName="border" Property="BorderBrush" Value="#FF9800"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <!-- Кнопка пользователей (видимость будет установлена в коде) -->
+                        <Button x:Name="UsersButton"
+                                Content="Пользователи" 
+                                Style="{StaticResource ModuleButton}"
+                                Click="OpenUsersManagement_Click"
+                                Tag="{StaticResource UserColor}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="border" 
+                    Background="{TemplateBinding Background}"
+                    CornerRadius="10"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    Padding="2">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Иконка пользователей с правильным выравниванием -->
+                                            <Border Grid.Column="0" 
+                            Width="40" 
+                            Height="40" 
+                            Background="{TemplateBinding Tag}" 
+                            CornerRadius="8"
+                            Margin="0,0,15,0"
+                            VerticalAlignment="Center">
+                                                <TextBlock Text="👥"
+                                   Foreground="White"
+                                   FontSize="20"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{TemplateBinding Content}"
+                                   FontWeight="SemiBold"
+                                   Foreground="DarkGray"/>
+                                                <TextBlock Text="Управление учетными записями"
+                                   FontSize="11"
+                                   Foreground="#BBDEFB"
+                                   TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="border" Property="Background" Value="#3A67AA"/>
+                                            <Setter TargetName="border" Property="BorderBrush" Value="#9C27B0"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <TextBlock Text="ОПЕРАЦИИ" 
+                                   Style="{StaticResource SectionTitleStyle}"
+                                   Foreground="#BBDEFB"
+                                   Margin="0,20,0,10"/>
+
+                        <Button x:Name="RequestsButton"
+                                Content="Рейсы" 
+                                Style="{StaticResource ModuleButton}"
+                                Click="OpenRequests"
+                                Tag="{StaticResource RequestColor}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="border" 
+                                            Background="{TemplateBinding Background}"
+                                            CornerRadius="10"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            Padding="2">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Grid.Column="0" 
+                                                    Width="40" 
+                                                    Height="40" 
+                                                    Background="{TemplateBinding Tag}" 
+                                                    CornerRadius="8"
+                                                    Margin="0,0,15,0">
+                                                <TextBlock Text="🚍"
+                                                           Foreground="White"
+                                                           FontSize="16"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"/>
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{TemplateBinding Content}"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="DarkGray"/>
+                                                <TextBlock Text="Планирование и учёт"
+                                                           FontSize="11"
+                                                           Foreground="#BBDEFB"
+                                                           TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="border" Property="Background" Value="#3A67AA"/>
+                                            <Setter TargetName="border" Property="BorderBrush" Value="#9C27B0"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <Button x:Name="MaintenanceButton"
+                                Content="Техобслуживание" 
+                                Style="{StaticResource ModuleButton}"
+                                Click="OpenMaintenance"
+                                Tag="{StaticResource MaintenanceColor}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="border" 
+                                            Background="{TemplateBinding Background}"
+                                            CornerRadius="10"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            Padding="2">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Grid.Column="0" 
+                                                    Width="40" 
+                                                    Height="40" 
+                                                    Background="{TemplateBinding Tag}" 
+                                                    CornerRadius="8"
+                                                    Margin="0,0,15,0">
+                                                <TextBlock Text="🔧"
+                                                           Foreground="White"
+                                                           FontSize="16"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"/>
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{TemplateBinding Content}"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="DarkGray"/>
+                                                <TextBlock Text="ТО и ремонт"
+                                                           FontSize="11"
+                                                           Foreground="#BBDEFB"
+                                                           TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="border" Property="Background" Value="#3A67AA"/>
+                                            <Setter TargetName="border" Property="BorderBrush" Value="#F44336"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <TextBlock Text="ТОПЛИВО И ДОКУМЕНТЫ" 
+                                   Style="{StaticResource SectionTitleStyle}"
+                                   Foreground="#BBDEFB"
+                                   Margin="0,20,0,10"/>
+
+                        <Button x:Name="FuelButton"
+                                Content="Заправки" 
+                                Style="{StaticResource ModuleButton}"
+                                Click="OpenFuelManagement_Click"
+                                Tag="{StaticResource FuelColor}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="border" 
+                                            Background="{TemplateBinding Background}"
+                                            CornerRadius="10"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            Padding="2">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Grid.Column="0" 
+                                                    Width="40" 
+                                                    Height="40" 
+                                                    Background="{TemplateBinding Tag}" 
+                                                    CornerRadius="8"
+                                                    Margin="0,0,15,0">
+                                                <TextBlock Text="⛽"
+                                                           Foreground="White"
+                                                           FontSize="16"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"/>
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{TemplateBinding Content}"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="DarkGray"/>
+                                                <TextBlock Text="Учёт топлива"
+                                                           FontSize="11"
+                                                           Foreground="#BBDEFB"
+                                                           TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="border" Property="Background" Value="#3A67AA"/>
+                                            <Setter TargetName="border" Property="BorderBrush" Value="#00BCD4"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <Button x:Name="WaybillsButton"
+                                Content="Путевые листы" 
+                                Style="{StaticResource ModuleButton}"
+                                Click="OpenWaybillsManagement_Click"
+                                Tag="{StaticResource WaybillColor}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="border" 
+                                            Background="{TemplateBinding Background}"
+                                            CornerRadius="10"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            Padding="2">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Grid.Column="0" 
+                                                    Width="40" 
+                                                    Height="40" 
+                                                    Background="{TemplateBinding Tag}" 
+                                                    CornerRadius="8"
+                                                    Margin="0,0,15,0">
+                                                <TextBlock Text="📋"
+                                                           Foreground="White"
+                                                           FontSize="16"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"/>
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{TemplateBinding Content}"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="gray"/>
+                                                <TextBlock Text="Документооборот"
+                                                           FontSize="11"
+                                                           Foreground="#BBDEFB"
+                                                           TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="border" Property="Background" Value="#3A67AA"/>
+                                            <Setter TargetName="border" Property="BorderBrush" Value="#795548"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Нижняя часть с информацией -->
+                <Border Grid.Row="2" 
+                        Background="#1A478A" 
+                        Padding="15"
+                        CornerRadius="10"
+                        Margin="15,0,15,15">
+                    <StackPanel>
+                        <!-- Кнопка выхода -->
+                        <Button Content="🚪 Выйти" 
+                                Style="{StaticResource ModernButton}"
+                                Background="#FF5722"
+                                Click="Logout_Click"
+                                Margin="0,0,0,10">
+                            <Button.Resources>
+                                <Style TargetType="Border">
+                                    <Setter Property="CornerRadius" Value="8"/>
+                                </Style>
+                            </Button.Resources>
+                        </Button>
+
+                        <Button Content="📊 Создать отчёт" 
+                                Style="{StaticResource ModernButton}"
+                                Background="#4CAF50"
+                                Click="GenerateReport">
+                            <Button.Resources>
+                                <Style TargetType="Border">
+                                    <Setter Property="CornerRadius" Value="8"/>
+                                </Style>
+                            </Button.Resources>
+                        </Button>
+
+                        <Separator Background="#3A67AA" Margin="0,10,0,10"/>
+
+                        <TextBlock Text="Текущая дата:"
+                                   Foreground="#BBDEFB"
+                                   FontSize="11"
+                                   Margin="0,0,0,5"/>
+                        <TextBlock x:Name="CurrentDateText"
+                                   Foreground="White"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Основная рабочая область -->
+        <Grid Grid.Column="1" Background="#F8F9FA">
+            <!-- Шапка -->
+            <Border Background="White" 
+                    Height="70"
+                    VerticalAlignment="Top"
+                    BorderBrush="#E0E0E0"
+                    BorderThickness="0,0,0,1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" 
+                                VerticalAlignment="Center" 
+                                Margin="25,0,0,0">
+                        <TextBlock x:Name="PageTitle" 
+                                   Text="Панель управления"
+                                   FontSize="22"
+                                   FontWeight="Bold"
+                                   Foreground="#333333"/>
+                        <TextBlock x:Name="PageSubtitle" 
+                                   Text="Обзор системы и быстрый доступ"
+                                   FontSize="13"
+                                   Foreground="#666666"
+                                   Margin="0,2,0,0"/>
+                    </StackPanel>
+
+                    <!-- Информация о пользователе -->
+                    <StackPanel x:Name="UserInfoPanel"
+                                Grid.Column="1" 
+                                Orientation="Horizontal" 
+                                VerticalAlignment="Center"
+                                Margin="0,0,25,0">
+                        <Border x:Name="UserIconBorder"
+                                Width="40" 
+                                Height="40" 
+                                Background="#E3F2FD"
+                                CornerRadius="20"
+                                Margin="0,0,10,0">
+                            <TextBlock Text="👤"
+                                      FontSize="16"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel>
+                            <TextBlock x:Name="UserNameText"
+                                       Text="Администратор"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"/>
+                            <TextBlock x:Name="UserRoleText"
+                                       Text="Автобусный парк"
+                                       FontSize="11"
+                                       Foreground="#666666"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Контент (Frame) -->
+            <Frame x:Name="MainFrame" 
+                   NavigationUIVisibility="Hidden"
+                   Margin="0,70,0,0"
+                   Background="Transparent"/>
+
+            <!-- Виджеты на главной странице (когда нет открытого модуля) -->
+            <Border x:Name="DashboardContent" 
+                    Margin="30,100,30,30"
+                    Background="Transparent">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Приветствие и статистика -->
+                    <Border Grid.Row="0" 
+                            Background="White"
+                            CornerRadius="15"
+                            Padding="25"
+                            Margin="0,0,0,20"
+                            BorderBrush="#E0E0E0"
+                            BorderThickness="1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Добро пожаловать!"
+                                           FontSize="24"
+                                           FontWeight="Bold"
+                                           Foreground="#2A579A"/>
+                                <TextBlock Text="Система управления автобусным парком"
+                                           FontSize="14"
+                                           Foreground="#666666"
+                                           Margin="0,5,0,15"/>
+
+                                <WrapPanel/>
+                            </StackPanel>
+
+                            <Border Grid.Column="1" 
+                                    Width="120" 
+                                    Height="120"
+                                    Background="White"
+                                    BorderBrush="#2A579A"
+                                    BorderThickness="2"
+                                    CornerRadius="60">
+                                <TextBlock Text="🚌"
+                                          FontSize="40"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Быстрый доступ к функциям -->
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Левая колонка -->
+                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                            <TextBlock Text="БЫСТРЫЕ ДЕЙСТВИЯ"
+                                       Style="{StaticResource SectionTitleStyle}"/>
+
+                            <Border Background="White"
+                                    CornerRadius="15"
+                                    Padding="20"
+                                    BorderBrush="#E0E0E0"
+                                    BorderThickness="1">
+                                <StackPanel>
+                                    <Button Content="Добавить новый рейс"
+                                            Style="{StaticResource ModernButton}"
+                                            Background="#9C27B0"
+                                            Click="OpenRequests"
+                                            Margin="0,0,0,10"/>
+
+                                    <Button Content="Запланировать ТО"
+                                            Style="{StaticResource ModernButton}"
+                                            Background="#F44336"
+                                            Click="OpenMaintenance"
+                                            Margin="0,0,0,10"/>
+
+                                    <Button Content="Зарегистрировать заправку"
+                                            Style="{StaticResource ModernButton}"
+                                            Background="#00BCD4"
+                                            Click="OpenFuelManagement_Click"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Правая колонка -->
+                        <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                            <TextBlock Text="ОТЧЁТЫ И АНАЛИТИКА"
+                                       Style="{StaticResource SectionTitleStyle}"/>
+
+                            <Border Background="White"
+                                    CornerRadius="15"
+                                    Padding="20"
+                                    BorderBrush="#E0E0E0"
+                                    BorderThickness="1">
+                                <StackPanel>
+                                    <Button Content="Отчёт по автобусам"
+                                            Style="{StaticResource ModernButton}"
+                                            Background="#4CAF50"
+                                            Click="GenerateReport"
+                                            Margin="0,0,0,10"/>
+
+                                    <Button Content="Отчёт по водителям"
+                                            Style="{StaticResource ModernButton}"
+                                            Background="#2196F3"
+                                            Click="GenerateReport"
+                                            Margin="0,0,0,10"/>
+
+                                    <Button Content="Анализ расхода топлива"
+                                            Style="{StaticResource ModernButton}"
+                                            Background="#FF9800"
+                                            Click="GenerateReport"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

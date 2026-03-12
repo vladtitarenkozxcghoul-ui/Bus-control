@@ -1,0 +1,21 @@
+﻿<Window x:Class="Avtobusy.Views.DriverHistoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="История рейсов водителя" Height="142" Width="900">
+    <DockPanel Margin="10">
+        <TextBlock DockPanel.Dock="Top" Text="TextBlock1"/>
+
+        <DataGrid AutoGenerateColumns="False" IsReadOnly="True">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Column1" Width="120"/>
+                <DataGridTextColumn Header="Column2" Width="90"/>
+                <DataGridTextColumn Header="Column3" Width="220"/>
+                <DataGridTextColumn Header="Column4" Width="150"/>
+                <DataGridTextColumn Header="Column5" Width="120"/>
+                <DataGridTextColumn Header="Column6" Width="120"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock DockPanel.Dock="Bottom" Text="TextBlock2"/>
+    </DockPanel>
+</Window>

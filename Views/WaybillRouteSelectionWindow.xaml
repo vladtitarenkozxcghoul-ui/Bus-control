@@ -1,0 +1,50 @@
+﻿<Window x:Class="Avtobusy.Views.WaybillRouteSelectionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Выбор рейса для путевого листа" Height="192" Width="1155">
+    <DockPanel Margin="10">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+            <StackPanel Margin="0,0,15,0">
+                <TextBlock Text="Label1"/>
+                <DatePicker Width="120"/>
+            </StackPanel>
+            <StackPanel Margin="0,0,15,0">
+                <TextBlock Text="Label2"/>
+                <DatePicker Width="120"/>
+            </StackPanel>
+            <StackPanel Margin="0,0,15,0">
+                <TextBlock Text="Label3"/>
+                <ComboBox Width="150"/>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="Label4"/>
+                <ComboBox Width="120">
+                    <ComboBoxItem Content="Item1"/>
+                    <ComboBoxItem Content="Item2"/>
+                    <ComboBoxItem Content="Item3"/>
+                </ComboBox>
+            </StackPanel>
+        </StackPanel>
+
+        <TextBlock DockPanel.Dock="Top" Margin="0,0,0,10" Text="Label5"/>
+
+        <DataGrid AutoGenerateColumns="False" IsReadOnly="True">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Column1" Width="40"/>
+                <DataGridTextColumn Header="Column2" Width="200"/>
+                <DataGridTextColumn Header="Column3" Width="90"/>
+                <DataGridTextColumn Header="Column4" Width="80"/>
+                <DataGridTextColumn Header="Column5" Width="90"/>
+                <DataGridTextColumn Header="Column6" Width="80"/>
+                <DataGridTextColumn Header="Column7" Width="120"/>
+                <DataGridTextColumn Header="Column8" Width="150"/>
+                <DataGridTextColumn Header="Column9" Width="80"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="Button1" Width="100" Margin="0,0,8,0"/>
+            <Button Content="Button2" Width="80"/>
+        </StackPanel>
+    </DockPanel>
+</Window>

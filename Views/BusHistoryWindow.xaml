@@ -1,0 +1,24 @@
+﻿<Window x:Class="Avtobusy.Views.BusHistoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="История рейсов" Width="822" Height="166">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="TextBlock1"/>
+
+        <DataGrid Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Column1" Width="100"/>
+                <DataGridTextColumn Header="Column2" Width="80"/>
+                <DataGridTextColumn Header="Column3" Width="240"/>
+                <DataGridTextColumn Header="Column4" Width="160"/>
+                <DataGridTextColumn Header="Column5" Width="120"/>
+                <DataGridTextColumn Header="Column6" Width="120"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</Window>

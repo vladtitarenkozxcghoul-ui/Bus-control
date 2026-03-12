@@ -1,0 +1,16 @@
+﻿<Window x:Class="Avtobusy.Views.MaintenanceHistoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="История ТО" Height="134" Width="700">
+    <DockPanel Margin="10">
+        <TextBlock DockPanel.Dock="Top" Text="TextBlock1"/>
+        <DataGrid AutoGenerateColumns="False" IsReadOnly="True">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Column1" Width="160"/>
+                <DataGridTextColumn Header="Column2" Width="160"/>
+                <DataGridTextColumn Header="Column3" Width="*"/>
+                <DataGridTextColumn Header="Column4" Width="120"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>

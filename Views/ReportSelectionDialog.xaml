@@ -1,0 +1,46 @@
+﻿<Window x:Class="Avtobusy.Views.ReportSelectionDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Выбор отчета" Width="500" Height="348">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="Label1"/>
+            <TextBlock Text="Label2"/>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1">
+            <StackPanel>
+                <TextBlock Text="Label3"/>
+                <Button Content="Button1"/>
+
+                <TextBlock Text="Label4"/>
+                <Button Content="Button2"/>
+
+                <TextBlock Text="Label5"/>
+                <Button Content="Button3"/>
+
+                <TextBlock Text="Label6"/>
+                <Button Content="Button4"/>
+
+                <TextBlock Text="Label7"/>
+                <Button Content="Button5"/>
+
+                <TextBlock Text="Label8"/>
+                <Button Content="Button6"/>
+
+                <TextBlock Text="Label9"/>
+                <Button Content="Button7"/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Button8"/>
+        </StackPanel>
+    </Grid>
+</Window>

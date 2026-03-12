@@ -1,0 +1,54 @@
+<Page x:Class="Avtobusy.Views.BusesView"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Автобусы">
+
+    <DockPanel Margin="10">
+        <StackPanel Orientation="Horizontal" DockPanel.Dock="Top" Margin="0,0,0,10">
+            <Button Content="Button1" Margin="5"/>
+            <Button Content="Button2" Margin="5"/>
+            <Button Content="Button3" Margin="5"/>
+            <Button Content="Button4" Margin="5"/>
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,15">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <StackPanel Margin="0,0,25,0">
+                    <TextBlock Text="Label1"/>
+                    <TextBox Width="180"/>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,25,0">
+                    <TextBlock Text="Label2"/>
+                    <TextBox Width="100"/>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,25,0">
+                    <TextBlock Text="Label3"/>
+                    <TextBox Width="100"/>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,25,0">
+                    <TextBlock Text="Label4"/>
+                    <TextBox Width="100"/>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,25,0">
+                    <TextBlock Text="Label5"/>
+                    <TextBox Width="100"/>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+
+        <DataGrid x:Name="DataGrid1" AutoGenerateColumns="False" IsReadOnly="True" SelectionChanged="DataGrid1_SelectionChanged" RenderTransformOrigin="0.517,0.542">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Column1" Width="120"/>
+                <DataGridTextColumn Header="Column2" Width="*"/>
+                <DataGridTextColumn Header="Column3" Width="110"/>
+                <DataGridTextColumn Header="Column4" Width="110"/>
+                <DataGridTextColumn Header="Column5" Width="80"/>
+                <DataGridTextColumn Header="Column6" Width="70"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Page>

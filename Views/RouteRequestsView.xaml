@@ -1,0 +1,30 @@
+﻿<Page x:Class="Avtobusy.Views.RouteRequestsView"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Рейсы">
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+            <Button Content="Добавить рейс" Width="120" Click="AddRequest"/>
+            <Button Content="Редактировать" Width="120" Margin="10,0,0,0" Click="EditRequest"/>
+            <Button Content="Удалить" Width="120" Margin="10,0,0,0" Click="DeleteRequest"/>
+            <Button Content="Поиск" Width="120" Margin="10,0,0,0" Click="SearchSelected"/>
+        </StackPanel>
+
+        <DataGrid x:Name="RequestsGrid" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single">
+            <DataGrid.Columns>
+                <DataGridTextColumn Binding="{Binding StartFull}" Header="Начало" Width="180"/>
+                <DataGridTextColumn Binding="{Binding EndFull}" Header="Конец" Width="180"/>
+                <DataGridTextColumn Binding="{Binding RouteDisplay}" Header="Маршрут" Width="*"/>
+                <DataGridTextColumn Binding="{Binding BusDisplay}" Header="Автобус" Width="180"/>
+                <DataGridTextColumn Binding="{Binding DriverName}" Header="Водитель" Width="180"/>
+                <DataGridTextColumn Binding="{Binding Status}" Header="Статус" Width="120"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</Page>
